@@ -1,0 +1,75 @@
+/* Editorial typography and surfaces follow the active Streamlit theme. */
+.stApp {
+    --news-line: color-mix(in srgb, currentColor 22%, transparent);
+    --news-light-line: color-mix(in srgb, currentColor 12%, transparent);
+    --news-surface: color-mix(in srgb, currentColor 4%, transparent);
+    --news-muted: color-mix(in srgb, currentColor 77%, transparent);
+    --news-accent: color-mix(in srgb, currentColor 44%, #1eac89);
+}
+[data-testid="stMainBlockContainer"] {
+    max-width: 1150px;
+    padding: 4.25rem clamp(1.25rem, 5vw, 4.5rem) 4rem;
+}
+.nl-masthead {
+    display: flex; align-items: end; justify-content: space-between; gap: 2rem;
+    padding: .2rem 0 1.3rem; border-bottom: 3px double var(--news-accent);
+}
+.nl-masthead h1 {
+    font: bold clamp(3.5rem, 7vw, 6rem)/.95 Georgia, "Times New Roman", serif;
+    letter-spacing: -.075em; padding: 0; margin: 0;
+}
+.nl-masthead h1 span { color: var(--news-accent); }
+.nl-masthead p { max-width: 18.6rem; margin: 0; font-size: 1rem; line-height: 1.5; }
+h2, h3, h4 { text-wrap: pretty; }
+.stApp h2 { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.03em; }
+.st-key-news_workspace:has([data-testid=stDownloadButton]) [data-testid=stVerticalBlockBorderWrapper]:has(> div > .st-key-custom_inputs) { display: none; }
+.st-key-news_workspace { padding-top: .25rem; }
+.st-key-news_workspace [role="radiogroup"] { gap: .25rem 1.5rem; }
+.nl-collection {
+    border: 1px solid var(--news-line); border-top: 3px solid var(--news-accent);
+    border-radius: .25rem; padding: 1.1rem 1.35rem 1.3rem;
+}
+.nl-collection h2 { font: bold 1.55rem/1.3 Georgia, serif; padding: 0; margin: 0 0 1rem; }
+.nl-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.25rem; }
+.nl-cards article + article { border-left: 1px solid var(--news-line); padding-left: 1.25rem; }
+.nl-publisher,.nl-credit { color: var(--news-muted); font-size: .84rem; line-height: 1.6; }
+.nl-publisher { margin: 0 0 .45rem; }
+.nl-headline { font: bold 1.25rem/1.27 Georgia, serif; overflow-wrap: anywhere; }
+.nl-headline a { color: inherit; text-decoration: none; }
+.nl-headline a:hover, .nl-headline a:focus-visible { text-decoration: underline; text-underline-offset: .17em; }
+.nl-credit { margin: -.1rem 0 .1rem; overflow-wrap: anywhere; }
+.nl-credit a { color: var(--news-accent); text-decoration: underline; text-underline-offset: .18em; }
+.nl-metrics {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0;
+    padding: .9rem 0; border-top: 1px solid var(--news-line); border-bottom: 1px solid var(--news-line);
+}
+.nl-metrics div { padding: 0 1.15rem; }
+.nl-metrics div + div { border-left: 1px solid var(--news-line); }
+.nl-metrics dt { font-size: .81rem; color: var(--news-muted); }
+.nl-metrics dd { font-weight: 650; font-size: 1.13rem; line-height: 1.4; margin: .1rem 0 0; }
+.st-key-news_results [data-testid="stExpander"] h3 {
+    font: bold 1.45rem/1.25 Georgia, serif; letter-spacing: -.018em; padding-bottom: .1rem;
+}
+.st-key-news_results [data-testid="stText"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-key-news_results [data-testid="stText"] pre {
+    font-family: inherit; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.nl-original-label { margin: .1rem 0 0; font-size: .83rem; font-weight: 650; color: var(--news-muted); }
+.nl-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.nl-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nl-table th,.nl-table td { padding: .6rem .8rem; border: 0; border-bottom: 1px solid var(--news-light-line); text-align: right; }
+.nl-table th:first-child { text-align: left; }
+.nl-table thead { background: var(--news-surface); }
+.nl-table tbody th { font-weight: 500; }
+@media (max-width: 650px) {
+    [data-testid="stMainBlockContainer"] { padding-top: 3.4rem; }
+    .nl-masthead { display: block; padding-bottom: .8rem; }
+    .nl-masthead p { margin-top: .6rem; max-width: none; }
+    .nl-collection { padding: .85rem 1rem; }
+    .nl-cards { grid-template-columns: 1fr; gap: .7rem; }
+    .nl-cards article + article { border: 0; border-top: 1px solid var(--news-line); padding: .65rem 0 0; }
+    .nl-publisher { margin-bottom: .15rem; }
+    .nl-headline { font-size: 1.1rem; }
+    .nl-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem 0; }
+    .nl-metrics div:nth-child(3) { border: 0; }
+}
