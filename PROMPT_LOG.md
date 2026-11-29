@@ -1,24 +1,39 @@
-# Catatan penggunaan LLM — NewsLens
+# Prompt log praktikum AI5101 · NewsLens
 
-Salin blok di bawah untuk setiap percobaan yang benar-benar dilakukan. Simpan juga percobaan gagal, prompt refinement, dan bukti yang aman dibagikan. Hasil yang belum diperiksa dicatat sebagai belum diverifikasi. Kosongkan templat ini untuk penggunaan berikutnya.
+Tabel mencatat 18 interaksi aktual dari chat *Alur Pengerjaan Topik 4* dan chat pengerjaan NewsLens. Tanggal menggunakan WIB. Kolom **Anggota** memakai penanda **Pengirim** untuk orang yang mengirim pesan. Nama mahasiswa belum dikonfirmasi dalam percakapan. Ganti penanda dengan nama pengirim yang benar sebelum pengumpulan. Claude Code merupakan alat yang dituju oleh paket prompt pada entri 4–6. Alat yang menjawab tercantum per baris.
 
-## Templat entri
+| No | Tanggal | Anggota | Alat LLM | Tujuan prompt | Prompt aktual | Ringkasan respons | Hasil | Tindak lanjut |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | 26 Nov 2026 | Pengirim | ChatGPT | Memahami kerangka aplikasi | bagaimana kerja streamlit? | Menjelaskan rerun, cache model, dan state sesi melalui contoh NewsLens. | Berhasil | Gunakan pemisahan UI dan modul NLP saat integrasi. |
+| 2 | 26 Nov 2026 | Pengirim | ChatGPT | Merancang antarmuka | gambaran tampilan umum fitur | Menyusun rancangan input berita, progres, grafik PCA, kelompok topik, dan panel kesalahan. | Berhasil | Gunakan rancangan sebagai acuan saat menguji tampilan. |
+| 3 | 26 Nov 2026 | Pengirim | ChatGPT | Memecah pekerjaan | buatkan tahapan pengerjaan tugas | Menyusun 12 tahap dari analisis kebutuhan sampai presentasi dan membedakan target uji dari hasil aktual. | Berhasil | Gunakan urutan modul untuk menyusun prompt pengembangan. |
+| 4 | 26 Nov 2026 | Pengirim | ChatGPT | Merancang penggunaan LLM | buatkan log prompt untuk llm claude code | Menyusun 24 prompt bertahap beserta teknik prompting dan target tiap tahap. | Berhasil | Simpan rancangan di PROMPTS.md. Catat eksekusi aktual terpisah. |
+| 5 | 26 Nov 2026 | Pengirim | ChatGPT | Menyiapkan berkas konteks | buatkan file file yang dibutuhkan sebagai input claude code | Memberi struktur paket dan prompt pembuka. Berkas dan ZIP belum tersedia pada jawaban tersebut. | Berhasil sebagian | Permintaan berikutnya merinci isi paket dan bentuk penyerahannya. |
+| 6 | 26 Nov 2026 | Pengirim | Codex | Membuat paket input | Continuing from Alur Pengerjaan Topik 4: Buat paket file input Claude Code untuk project NewsLens Topik 4 AI5101 berdasarkan dua PDF terlampir dan rancangan 24 prompt sebelumnya. Sertakan SPEC.md yang setia sumber, CLAUDE.md, PROMPTS.md berisi prompt lengkap bertahap, PROMPT_LOG.md template kosong untuk hasil aktual, TASKS.md/checklist, README_START.md petunjuk penggunaan, .gitignore dan .env.example bila sesuai, serta ZIP dan link individual. Jangan mengarang hasil tes atau implementasi yang belum terjadi. | Menghasilkan delapan berkas dan ZIP serta memeriksa 24 nomor prompt. Kedua PDF belum ditemukan pada tahap ini. | Berhasil sebagian | Pada entri 7, kedua PDF ditemukan dan pemetaan fitur diperbaiki. |
+| 7 | 26 Nov 2026 | Pengirim | Codex | Mengimplementasikan aplikasi | kerjakan tugas ini disini | Membaca dua PDF, memperbaiki F1–F6, dan membuat aplikasi, data demo, serta tes. Lima pemeriksaan fungsi lulus. Instalasi Streamlit saat itu terhambat. | Berhasil sebagian | Jalankan suite lengkap di lingkungan proyek setelah dependensi tersedia. |
+| 8 | 26 Nov 2026 | Pengirim | Codex | Membuat notebook | buatkan ipynb | Menghasilkan notebook mandiri 18 sel dengan data demo. Sintaks diperiksa dan parser membaca 30 artikel. | Berhasil | Eksekusi model dan grafik di notebook masih perlu diuji menyeluruh. |
+| 9 | 26 Nov 2026 | Pengirim | Codex | Menyiapkan repositori | cara upload ke github | Menjelaskan cara mengunggah isi folder agar app.py dan requirements.txt berada di akar repositori. | Berhasil | Gunakan repositori kelompok untuk publikasi aktual. |
+| 10 | 26 Nov 2026 | Pengirim | Codex | Menjalankan aplikasi di Windows | cara running | Memberikan urutan membuat lingkungan Python 3.11, memasang dependensi, dan menjalankan Streamlit. | Berhasil | Cocokkan perintah dengan lokasi folder proyek pengguna. |
+| 11 | 26 Nov 2026 | Pengirim | Codex | Memantau instalasi | cara mengecek proses instalasi | Menjelaskan indikator selesai di PowerShell dan pemeriksaan versi Streamlit dari terminal kedua. | Berhasil | Tunggu instalasi utama selesai sebelum menjalankan aplikasi. |
+| 12 | 26 Nov 2026 | Pengirim | Codex | Menilai bagian yang perlu diperbaiki | saran anda menyempurnakan aplikasi saya | Meninjau kode dan mengusulkan tombol demo, artikel panjang untuk menguji slider, detail kesalahan persisten, serta penanda pengaturan hasil. | Berhasil | Terapkan usulan pada entri 13. |
+| 13 | 26 Nov 2026 | Pengirim | Codex | Menyempurnakan demo dan hasil | buatkan sempurnakan | Menambahkan demo satu klik, teks asli, peringatan pengaturan, dan tabel evaluasi. Sepuluh tes lulus. Uji UI menggunakan TF-IDF. | Berhasil | Gunakan artikel 12 kalimat untuk mendemonstrasikan slider 1–3. |
+| 14 | 29 Nov 2026 | Pengirim | Codex | Memperbaiki penelusuran hasil | buatkan sempurnakan | Menambahkan pencarian dan ekspor CSV yang mengikuti filter pada proyek Desktop. Lima belas tes lulus. Uji ekspor menghasilkan 30 baris tanpa filter dan satu baris untuk judul spesifik. | Berhasil | Periksa cakupan hasil saat menggunakan filter dalam demo. |
+| 15 | 29 Nov 2026 | Pengirim | Codex | Memilih jenis masukan | buatkan pilihan dropdown pada teks url | Menambahkan pilihan Teks, URL, CSV, dan Gabungan. Empat mode diperiksa dengan URL simulasi dan 15 tes proyek lulus. | Berhasil | Periksa apakah kontrol mudah ditemukan dari halaman awal. |
+| 16 | 29 Nov 2026 | Pengirim | Codex | Menerbitkan aplikasi | deploy | Memeriksa proyek dan akun GitHub. Percobaan deployment ini berhenti karena repositori tujuan belum teridentifikasi. | Gagal | Pengguna kemudian memberikan tautan repositori. Kode diunggah ke main, lalu Streamlit meminta login. |
+| 17 | 29 Nov 2026 | Pengirim | Codex | Membuka versi lokal | buka lokal | Menemukan aplikasi lain di port 8501, menjalankan NewsLens pada port 8518, dan memverifikasi bahwa Koleksi berita tampil. | Berhasil | Periksa alur input dari halaman yang terbuka. |
+| 18 | 29 Nov 2026 | Pengirim | Codex | Memperjelas akses URL dan CSV | url belum ada dan csv | Menambahkan tombol Masukkan URL berita dan Unggah file CSV langsung di beranda lokal. Kedua tombol terlihat di browser dan 15 tes proyek lulus. | Berhasil | Uji klik dengan URL publik dan unggahan CSV pengguna. Publikasi perubahan beranda belum diverifikasi. |
 
-- Nomor entri dan tanggal/waktu:
-- Nama anggota:
-- LLM/model dan alat:
-- ID rencana prompt:
-- Tujuan dan konteks:
-- Teknik yang digunakan:
-- Prompt aktual yang dikirim:
+## Teknik yang benar-benar digunakan
 
-```text
+| Teknik | Entri | Sebelum | Perubahan pada prompt dan hasil yang diamati |
+|---|---|---|---|
+| Context setting | 5 → 6 | Permintaan berkas belum menyebut bahan rujukan secara eksplisit. | Pengirim menyebut Topik 4, dua PDF, dan rancangan 24 prompt. Paket yang dihasilkan memakai riwayat proyek dan mencatat keterbatasan akses sumber. |
+| Output formatting | 5 → 6 | Respons awal hanya menjelaskan struktur paket. | Pengirim menentukan nama berkas, ZIP, dan tautan individual. Respons berikutnya menyertakan berkas dan ZIP yang dapat dibuka. |
+| Constraint prompting | 4 → 6 | Rancangan berisi 24 prompt untuk pekerjaan mendatang. | Pengirim meminta log kosong untuk hasil aktual serta melarang hasil tes rekaan. Paket memisahkan PROMPTS.md dari templat PROMPT_LOG.md. |
+| Iterative refinement | 15 → 18 | Dropdown tersedia di bagian Artikel sendiri, tetapi pengguna masih kesulitan menemukan URL dan CSV. | Pengguna menunjukkan kedua pilihan yang terasa hilang. Respons berikutnya menambahkan dua tombol yang terlihat di beranda lokal. |
 
-```
+## Bukti dan batas verifikasi
 
-- Ringkasan respons aktual:
-- Berkas atau perubahan aktual:
-- Pengujian aktual (perintah, expected, observed, status dan bukti):
-- Evaluasi hasil (berhasil, sebagian, gagal atau belum diverifikasi) dan alasan:
-- Perbaikan atau tindak lanjut:
-- Referensi bukti atau commit jika ada:
+- [Rancangan prompt](PROMPTS.md), [spesifikasi](SPEC.md), [skenario uji](tests/), dan [catatan verifikasi proyek](VERIFIKASI.md).
+- [Commit publikasi aplikasi ke main](https://github.com/lavienbluwuw/NewLens_Project/commit/438b7e92fb64028a8aba09754e2e46970b1697b0). Commit ini mendokumentasikan unggahan aplikasi setelah pengguna memberikan repositori tujuan.
+- Angka hasil pengujian merujuk pada tahap yang tertulis di setiap baris. Kinerja model MiniLM dan hasil uji URL publik memerlukan bukti eksekusi tersendiri.
