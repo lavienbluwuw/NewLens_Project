@@ -1,4 +1,4 @@
-# NewsLens — Topik 4 AI5101
+# NewsLens - Topik 4 AI5101
 
 Aplikasi Streamlit untuk meringkas artikel berita Indonesia dengan TextRank, menemukan kelompok topik, dan melihat kedekatannya pada grafik PCA. Gunakan Python 3.11.
 
