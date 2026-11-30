@@ -11,7 +11,8 @@ from dotenv import load_dotenv
 from core import cluster, embed, ingest, viz
 from core.evaluation import topic_counts
 from core.models import Article
-from core.summarize import textrank_summary
+from core.summarize import apply_length_rule, textrank_summary
+from core.textutils import split_sentences
 
 
 ROOT = Path(__file__).resolve().parent
@@ -91,16 +92,26 @@ def show_collection_preview(data: bytes) -> None:
     )
 
 
-def show_article(article: Article, from_collection: bool) -> None:
+def show_article(article: Article, from_collection: bool, maximum: int) -> None:
     st.subheader(article.title)
     credits = article_credits(article)
     if credits:
         st.markdown(f'<div class="nl-credit">{credits}</div>', unsafe_allow_html=True)
+    sentences = split_sentences(article.text)
+    limit = apply_length_rule(len(sentences), maximum)
+    st.caption(f"{len(sentences)} kalimat asli · maksimum {maximum} dari pengaturan · batas akhir {limit} kalimat (25% dibulatkan ke bawah, minimal satu untuk artikel berisi).")
     st.write(" ".join(article.summary))
     if st.toggle("Lihat teks asli", key=f"original_{article.id}"):
         label = "Teks dalam dataset" if from_collection else "Teks masukan"
         st.markdown(f'<div class="nl-original-label">{label}</div>', unsafe_allow_html=True)
         st.text(article.text)
+        selected = list(article.summary)
+        positions = []
+        for number, sentence in enumerate(sentences, 1):
+            if selected and sentence == selected[0]:
+                positions.append(str(number))
+                selected.pop(0)
+        st.caption("Posisi kalimat ringkasan dalam teks asli: " + ", ".join(positions))
 
 
 def show_results(result: dict, pending: bool) -> None:
@@ -175,7 +186,7 @@ def show_results(result: dict, pending: bool) -> None:
                 for index, article in enumerate(items):
                     if index:
                         st.divider()
-                    show_article(article, result["source"] == SAMPLE)
+                    show_article(article, result["source"] == SAMPLE, length)
     with tabs[1]:
         st.caption("Setiap titik mewakili satu artikel. Arahkan penunjuk ke titik untuk membaca judulnya.")
         st.plotly_chart(result["figure"], use_container_width=True, config={"displaylogo": False})
@@ -208,7 +219,7 @@ with st.container(key="news_workspace"):
         format_func=lambda option: "Koleksi berita" if option == SAMPLE else "Artikel sendiri",
     )
     with controls.popover("Pengaturan analisis", icon=":material/tune:", use_container_width=True):
-        length = st.slider("Kalimat per ringkasan", 1, 3, 3, key="summary_length")
+        length = st.slider("Maksimum kalimat per ringkasan", 1, 3, 3, key="summary_length")
         mode = st.radio("Jumlah kelompok", ["Otomatis", "Manual"], key="cluster_mode", horizontal=True)
         manual_k = st.slider("Jumlah kelompok manual", 1, 8, 3, key="manual_k") if mode == "Manual" else None
 
@@ -217,6 +228,13 @@ with st.container(key="news_workspace"):
     sample_data = None
     sample_error = None
     if use_sample:
+        def open_input(kind: str) -> None:
+            st.session_state.source = CUSTOM
+            st.session_state.input_mode = kind
+
+        url_action, csv_action = st.columns(2)
+        url_action.button("Masukkan URL berita", on_click=open_input, args=("URL",), use_container_width=True)
+        csv_action.button("Unggah file CSV", on_click=open_input, args=("CSV",), use_container_width=True)
         # Keep user input widgets mounted so drafts and uploads survive a source switch.
         st.markdown("<style>[data-testid=stVerticalBlockBorderWrapper]:has(> div > .st-key-custom_inputs){display:none}</style>", unsafe_allow_html=True)
         try:
