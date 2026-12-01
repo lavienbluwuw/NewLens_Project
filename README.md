@@ -23,14 +23,6 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python -m pytest tests -v
 ```
 
-## Kelompok dan tanggung jawab
-
-| Anggota | NIM | Peran | Fitur |
-|---|---|---|---|
-| Khansa Adilla Reva | 28326012 | Product owner | F1 masukan artikel dan F2 ringkasan |
-| Yahya Aliman Aidil Basith | 28426008 | Prompt engineer | F3 representasi dan pengelompokan serta F4 label topik |
-| Varaz Hazzandra Abrar | 28426011 | Reviewer dan tester, integrator | F5 tampilan kelompok dan F6 visualisasi |
-
 ## Data, metode, dan bukti
 
 Dataset demo memuat petikan VOA Indonesia dan Global Voices, masing-masing 10 artikel ekonomi, kesehatan, dan olahraga. Model menerima judul serta isi artikel. Label acuan hanya dipakai setelah clustering untuk evaluasi. MiniLM memerlukan unduhan awal. Saat model gagal dimuat, aplikasi menggunakan TF-IDF. [Sumber dan lisensi](data/README.md)
