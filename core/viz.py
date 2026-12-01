@@ -29,11 +29,14 @@ def scatter_figure(x: np.ndarray, articles: list[Article], clusters: list[Cluste
         members = np.flatnonzero(labels == group.id)
         # Plotly supports HTML in tooltips. Only insert our own breaks into escaped titles.
         titles = ["<br>".join(escape(line) for line in wrap(articles[i].title, 38)) for i in members]
+        number = f"Kelompok {group.id + 1}"
+        name = number if group.label == number else f"{number} · {group.label}"
+        legend_name = "<br>".join(escape(line) for line in wrap(name, 36))
         fig.add_scatter(
             x=xy[members, 0], y=xy[members, 1],
-            mode="markers", name=f"Kelompok {group.id + 1}",
-            text=titles, meta=escape(group.label),
-            hovertemplate="<b>%{text}</b><br>%{fullData.name} · %{meta}<extra></extra>",
+            mode="markers", name=legend_name,
+            text=titles, meta=escape(name),
+            hovertemplate="<b>%{text}</b><br>%{meta}<extra></extra>",
             marker=dict(
                 size=12, color=COLORS[group.id % len(COLORS)],
                 symbol=SYMBOLS[group.id % len(SYMBOLS)], opacity=0.9,
@@ -43,6 +46,7 @@ def scatter_figure(x: np.ndarray, articles: list[Article], clusters: list[Cluste
     fig.update_layout(
         height=420, margin=dict(l=8, r=8, t=12, b=20),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        showlegend=True,
         legend=dict(orientation="h", x=0, y=-0.22, yanchor="top", font=dict(size=12)),
         hoverlabel=dict(align="left"), hovermode="closest",
     )

@@ -11,3 +11,15 @@ def test_demo_batch():
     groups = label_clusters(articles,run_kmeans(x,k))
     assert k>=3 and k in scores
     assert sorted(i for g in groups for i in g.article_ids)==sorted(a.id for a in articles)
+
+
+def test_spherical_uses_direction_and_preserves_requested_groups():
+    import numpy as np
+    from core.cluster import run_spherical_kmeans
+
+    vectors = np.array([[1., 0.], [4., 0.], [0., 2.], [0., 7.]])
+    labels = run_spherical_kmeans(vectors, 2)
+    assert labels[0] == labels[1]
+    assert labels[2] == labels[3]
+    assert labels[0] != labels[2]
+    np.testing.assert_array_equal(labels, run_spherical_kmeans(vectors, 2))

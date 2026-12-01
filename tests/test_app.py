@@ -1,3 +1,4 @@
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -39,7 +40,18 @@ def test_demo_can_compare_and_reprocess_with_new_settings(app):
         assert counts[topic].sum() == 10
 
     app.toggle(key=f"original_{long_article.id}").set_value(True).run()
-    assert long_article.text in [item.value for item in [*app.markdown, *app.text]]
+    original = next(item.proto.body for item in app.get("html") if "<mark>" in item.proto.body)
+    assert original.replace("<mark>", "").replace("</mark>", "").endswith(
+        escape(long_article.text) + "</div>"
+    )
+    assert original.count("<mark>") == 3
+    benchmark = app.session_state.result["benchmark"]
+    assert [entry[0] for entry in benchmark] == ["K-means", "Spherical K-means"]
+    assert app.session_state.result["benchmark_k"] == 3
+    assert all(entry[3].to_numpy().sum() == 30 for entry in benchmark)
+    assert len(app.session_state.result["comparison"]) == 2
+    assert app.session_state.result["comparison"][1][1] == 3
+    assert app.session_state.result["representatives"]
     app.slider(key="summary_length").set_value(1).run()
     assert before in [item.value for item in app.markdown]
     assert any(UPDATE_MESSAGE in item.value for item in [*app.info, *app.warning])

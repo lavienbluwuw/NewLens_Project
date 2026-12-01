@@ -23,6 +23,10 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python -m pytest tests -v
 ```
 
+## Metode pengelompokan
+
+Demo memakai **Tema tetap** secara bawaan. MiniLM membandingkan isi artikel dengan deskripsi Ekonomi, Kesehatan, dan Olahraga menggunakan kemiripan kosinus. Jika MiniLM tidak tersedia, aplikasi memakai TF-IDF. Mode ini mengklasifikasikan artikel ke tema yang telah ditetapkan. Pilihan **Otomatis** dan **Manual** memakai K-means untuk menemukan kelompok dari data. Untuk pengelompokan, MiniLM merata-ratakan embedding paragraf dalam setiap artikel. Pilihan **Spherical K-means** menggunakan kemiripan kosinus. Pada data berlabel, tab **Evaluasi topik** membandingkan kedua algoritme pada jumlah kelompok yang sama. Perbandingan menggunakan ARI dan silhouette Euclidean. Kolom topik acuan hanya digunakan untuk evaluasi.
+
 ## Data, metode, dan bukti
 
 Dataset demo memuat petikan VOA Indonesia dan Global Voices, masing-masing 10 artikel ekonomi, kesehatan, dan olahraga. Model menerima judul serta isi artikel. Label acuan hanya dipakai setelah clustering untuk evaluasi. MiniLM memerlukan unduhan awal. Saat model gagal dimuat, aplikasi menggunakan TF-IDF. [Sumber dan lisensi](data/README.md)

@@ -9,9 +9,9 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from core import cluster, embed, ingest, viz
-from core.evaluation import topic_counts
+from core.evaluation import topic_ari, topic_counts
 from core.models import Article
-from core.summarize import apply_length_rule, textrank_summary
+from core.summarize import textrank_indices
 from core.textutils import split_sentences
 
 
@@ -92,26 +92,27 @@ def show_collection_preview(data: bytes) -> None:
     )
 
 
-def show_article(article: Article, from_collection: bool, maximum: int) -> None:
+def show_article(article: Article, from_collection: bool, selected_indices: list[int]) -> None:
     st.subheader(article.title)
     credits = article_credits(article)
     if credits:
         st.markdown(f'<div class="nl-credit">{credits}</div>', unsafe_allow_html=True)
     sentences = split_sentences(article.text)
-    limit = apply_length_rule(len(sentences), maximum)
-    st.caption(f"{len(sentences)} kalimat asli · maksimum {maximum} dari pengaturan · batas akhir {limit} kalimat (25% dibulatkan ke bawah, minimal satu untuk artikel berisi).")
+    st.caption(f"{len(article.summary)} dari {len(sentences)} kalimat dipilih TextRank.")
     st.write(" ".join(article.summary))
     if st.toggle("Lihat teks asli", key=f"original_{article.id}"):
         label = "Teks dalam dataset" if from_collection else "Teks masukan"
         st.markdown(f'<div class="nl-original-label">{label}</div>', unsafe_allow_html=True)
-        st.text(article.text)
-        selected = list(article.summary)
-        positions = []
-        for number, sentence in enumerate(sentences, 1):
-            if selected and sentence == selected[0]:
-                positions.append(str(number))
-                selected.pop(0)
-        st.caption("Posisi kalimat ringkasan dalam teks asli: " + ", ".join(positions))
+        fragments = []
+        offset = 0
+        for index, sentence in enumerate(sentences):
+            start = article.text.index(sentence, offset)
+            fragments.append(escape(article.text[offset:start]))
+            content = escape(sentence)
+            fragments.append(f"<mark>{content}</mark>" if index in selected_indices else content)
+            offset = start + len(sentence)
+        fragments.append(escape(article.text[offset:]))
+        st.html('<div style="white-space:pre-wrap;overflow-wrap:anywhere">' + "".join(fragments) + "</div>")
 
 
 def show_results(result: dict, pending: bool) -> None:
@@ -183,10 +184,13 @@ def show_results(result: dict, pending: bool) -> None:
         for group_index, (group, items) in enumerate(matches):
             title = f"{group.id + 1} · {group.label} ({len(items)} artikel)"
             with st.expander(title, expanded=group_index == 0):
+                representative = result.get("representatives", {}).get(group.id)
+                if representative:
+                    st.caption(f"Artikel terdekat dengan pusat kelompok · {representative}")
                 for index, article in enumerate(items):
                     if index:
                         st.divider()
-                    show_article(article, result["source"] == SAMPLE, length)
+                    show_article(article, result["source"] == SAMPLE, result.get("highlights", {}).get(article.id, []))
     with tabs[1]:
         st.caption("Setiap titik mewakili satu artikel. Arahkan penunjuk ke titik untuk membaca judulnya.")
         st.plotly_chart(result["figure"], use_container_width=True, config={"displaylogo": False})
@@ -199,7 +203,34 @@ def show_results(result: dict, pending: bool) -> None:
                 f"Jumlah artikel menurut topik acuan, dari {int(counts.to_numpy().sum())} artikel berlabel. "
                 "Kolom topic_actual digunakan sesudah pengelompokan."
             )
-            st.html(f'<div class="nl-table">{counts.to_html(border=0)}</div>')
+            benchmark = result.get("benchmark", [])
+            if len(benchmark) == 2:
+                st.subheader(f"K-means dan spherical K-means · k = {result['benchmark_k']}")
+                st.caption("Kedua metode memakai artikel dan embedding yang sama. Silhouette dihitung dengan jarak Euclidean untuk keduanya.")
+                for column, (name, ari, silhouette, table) in zip(st.columns(2), benchmark, strict=True):
+                    with column:
+                        st.markdown(f"#### {name}")
+                        if ari is not None:
+                            st.caption(f"ARI {ari:.3f}".replace(".", ","))
+                        if silhouette is not None:
+                            st.caption(f"Silhouette {silhouette:.3f}".replace(".", ","))
+                        st.html(f'<div class="nl-table">{table.to_html(border=0)}</div>')
+            comparison = result.get("comparison")
+            if comparison and mode == "Tema tetap":
+                st.markdown("#### Tema tetap")
+                st.html(f'<div class="nl-table">{counts.to_html(border=0)}</div>')
+                st.markdown("#### Pembanding K-means")
+            if comparison:
+                left, right = st.columns(2)
+                for column, (name, k, score, table) in zip((left, right), comparison, strict=True):
+                    with column:
+                        st.markdown(f"#### {name} · {k} kelompok")
+                        value = f"{score:.3f}".replace(".", ",") if score is not None else "tidak tersedia"
+                        st.caption(f"Skor silhouette · {value}")
+                        st.html(f'<div class="nl-table">{table.to_html(border=0)}</div>')
+            else:
+                st.html(f'<div class="nl-table">{counts.to_html(border=0)}</div>')
+                st.caption("Perbandingan otomatis dan manual memerlukan setidaknya tiga vektor unik.")
 
 
 load_dotenv()
@@ -220,8 +251,14 @@ with st.container(key="news_workspace"):
     )
     with controls.popover("Pengaturan analisis", icon=":material/tune:", use_container_width=True):
         length = st.slider("Maksimum kalimat per ringkasan", 1, 3, 3, key="summary_length")
-        mode = st.radio("Jumlah kelompok", ["Otomatis", "Manual"], key="cluster_mode", horizontal=True)
-        manual_k = st.slider("Jumlah kelompok manual", 1, 8, 3, key="manual_k") if mode == "Manual" else None
+        methods = ["Tema tetap", "Otomatis", "Manual", "Spherical K-means"] if source == SAMPLE else ["Otomatis", "Manual", "Spherical K-means"]
+        mode = st.radio(
+            "Metode pengelompokan", methods,
+            key="sample_cluster_mode" if source == SAMPLE else "cluster_mode", horizontal=True,
+        )
+        if mode == "Tema tetap":
+            st.caption("Cocokkan isi berita dengan tema Ekonomi, Kesehatan, dan Olahraga.")
+        manual_k = st.slider("Jumlah kelompok manual", 1, 8, 3, key="manual_k") if mode in {"Manual", "Spherical K-means"} else None
 
     use_sample = source == SAMPLE
     result = st.session_state.get("result")
@@ -303,20 +340,59 @@ if process:
     result = dict(articles=articles, source=source, settings=settings, input_error=input_error, custom_input=custom_input)
     if good:
         bar.progress(25, text="Meringkas artikel")
+        highlights = {}
         for article in good:
-            article.summary = textrank_summary(article.text, length)
+            sentences = split_sentences(article.text)
+            indices = textrank_indices(sentences, length)
+            article.summary = [sentences[index] for index in indices]
+            highlights[article.id] = indices
         bar.progress(50, text="Membentuk representasi artikel")
-        vectors, method = embed.embed([f"{a.title} {a.text}" for a in good], model_resource())
+        model = model_resource()
+        vectors, method = embed.embed_articles(good, model)
         bar.progress(75, text="Mengelompokkan berita")
         try:
-            k, scores = cluster.choose_k(vectors) if manual_k is None else (manual_k, {})
-            labels = cluster.run_kmeans(vectors, k)
+            auto_k, _ = cluster.choose_k(vectors) if manual_k is None or any(a.topic_actual for a in good) else (None, {})
+            if mode == "Tema tetap":
+                k = None
+                labels = embed.assign_themes(good, model)
+            else:
+                k = manual_k if manual_k is not None else auto_k
+                fit = cluster.run_spherical_kmeans if mode == "Spherical K-means" else cluster.run_kmeans
+                labels = fit(vectors, k)
             for article, label in zip(good, labels, strict=True):
                 article.cluster_id = int(label)
             groups = cluster.label_clusters(good, labels)
+            if mode == "Tema tetap":
+                themes = list(embed.THEME_DESCRIPTIONS)
+                for group in groups:
+                    group.label = themes[group.id]
+            counts = topic_counts(good, groups)
+            score = cluster.score_partition(vectors, labels)
+            comparison = []
+            if not counts.empty and auto_k is not None and auto_k >= 3:
+                for name, candidate in (("Otomatis", auto_k), ("Manual", 3)):
+                    if candidate == k and mode != "Spherical K-means":
+                        comparison.append((name, k, score, counts))
+                    else:
+                        alternative = cluster.run_kmeans(vectors, candidate)
+                        alternative_groups = cluster.label_clusters(good, alternative)
+                        comparison.append((name, candidate, cluster.score_partition(vectors, alternative),
+                                           topic_counts(good, alternative_groups)))
+            benchmark = []
+            benchmark_k = manual_k or 3
+            if not counts.empty and benchmark_k <= len({tuple(row) for row in vectors}):
+                for name, fit in (("K-means", cluster.run_kmeans), ("Spherical K-means", cluster.run_spherical_kmeans)):
+                    try:
+                        predicted = fit(vectors, benchmark_k)
+                    except ValueError:
+                        continue
+                    benchmark.append((name, topic_ari(good, predicted), cluster.score_partition(vectors, predicted),
+                                      topic_counts(good, cluster.label_clusters(good, predicted))))
             result.update(
+                benchmark=benchmark, benchmark_k=benchmark_k,
                 groups=groups, figure=viz.scatter_figure(vectors, good, groups),
-                method=method, score=scores.get(k), counts=topic_counts(good, groups),
+                method=method, score=score, counts=counts, comparison=comparison, highlights=highlights,
+                representatives=cluster.representative_articles(vectors, good, labels),
             )
         except ValueError as exc:
             result["cluster_error"] = str(exc)
