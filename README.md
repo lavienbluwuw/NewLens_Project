@@ -1,6 +1,20 @@
-# NewsLens - Topik 4 AI5101
+# NewsLens · AI5101 Topik 4
 
-Aplikasi Streamlit untuk meringkas artikel berita Indonesia dengan TextRank, menemukan kelompok topik, dan melihat kedekatannya pada grafik PCA. Gunakan Python 3.11.
+NewsLens membantu pembaca membandingkan berita Indonesia. Masukkan URL, tempel teks, atau unggah CSV untuk melihat ringkasan TextRank, kelompok topik, dan peta kedekatan artikel. [Buka aplikasi Streamlit](https://lavienbluwuw-newlens-project-app-nq2f70.streamlit.app/)
+
+![Beranda NewsLens dengan pintasan URL dan unggahan CSV](docs/beranda.jpg)
+
+## Demo dalam tiga langkah
+
+1. Klik **Coba 30 berita contoh**. Lihat metode embedding, jumlah artikel valid, dan jumlah kelompok. Pemrosesan pertama memuat model.
+2. Pada **Ringkasan artikel**, buka satu kelompok dan aktifkan **Lihat teks asli**. Bandingkan nomor kalimat terpilih dengan teks. Untuk menguji panjang, ubah **Maksimum kalimat per ringkasan** di **Pengaturan analisis**, lalu klik **Proses**.
+3. Buka **Evaluasi topik** untuk membandingkan kelompok dengan label acuan, lalu **Peta kelompok** untuk memeriksa judul pada grafik. Pencarian pada tab ringkasan juga menyaring baris yang diunduh melalui **Unduh hasil CSV**.
+
+Dari beranda, **Masukkan URL berita** menerima satu URL publik per baris. **Unggah file CSV** menerima kolom wajib `text` dan kolom opsional `title`, `url`. Melalui **Artikel sendiri**, pilih **Teks** untuk menempel judul di baris pertama dan isi pada baris berikutnya. Pisahkan artikel dengan satu baris `---`. Pilih **Gabungan** untuk memproses beberapa jenis masukan bersama.
+
+## Menjalankan di Windows
+
+Gunakan Python 3.11 dari folder proyek.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -9,16 +23,16 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python -m pytest tests -v
 ```
 
-Pilih **Koleksi berita** untuk melihat arsip dan mengunduh CSV. Klik **Coba 30 berita contoh** untuk memproses koleksi. Di tab **Ringkasan artikel**, buka kelompok dan bandingkan ringkasan dengan **Lihat teks asli**. Setiap artikel koleksi memiliki tautan sumber, tanggal, dan kredit. Tab **Peta kelompok** menampilkan proyeksi PCA. Tab **Evaluasi topik** menampilkan distribusi artikel berlabel. Gunakan **Pengaturan analisis** untuk mengubah panjang ringkasan atau jumlah kelompok, lalu klik **Proses**.
+## Kelompok dan tanggung jawab
 
-Pilih **Artikel sendiri** untuk memakai URL, teks tempelan, atau unggahan CSV. Isi artikel berada pada kolom `text`. Pada input teks, tulis judul di baris pertama dan pisahkan artikel dengan baris `---`. Tab URL menerima satu alamat publik per baris.
+| Anggota | NIM | Peran | Fitur |
+|---|---|---|---|
+| Khansa Adilla Reva | 28326012 | Product owner | F1 masukan artikel dan F2 ringkasan |
+| Yahya Aliman Aidil Basith | 28426008 | Prompt engineer | F3 representasi dan pengelompokan serta F4 label topik |
+| Varaz Hazzandra Abrar | 28426011 | Reviewer dan tester, integrator | F5 tampilan kelompok dan F6 visualisasi |
 
-Model MiniLM membutuhkan unduhan pada pemakaian pertama. Jika model gagal dimuat, aplikasi menggunakan TF-IDF. Mode otomatis membandingkan silhouette untuk k yang valid antara 3 dan 8. Pada batch kecil, gunakan paling banyak tiga kelompok sesuai jumlah vektor unik.
+## Data, metode, dan bukti
 
-## Data dan kontribusi
+Dataset demo memuat petikan VOA Indonesia dan Global Voices, masing-masing 10 artikel ekonomi, kesehatan, dan olahraga. Model menerima judul serta isi artikel. Label acuan hanya dipakai setelah clustering untuk evaluasi. MiniLM memerlukan unduhan awal. Saat model gagal dimuat, aplikasi menggunakan TF-IDF. [Sumber dan lisensi](data/README.md)
 
-Koleksi demo berisi petikan 30 artikel nyata dari VOA Indonesia dan Global Voices dalam bahasa Indonesia, dengan 10 artikel untuk setiap topik ekonomi, kesehatan, dan olahraga. Kolom `topic_actual` digunakan sesudah pengelompokan. [Keterangan sumber dan lisensi dataset](data/README.md). Lengkapi nama, NIM, peran dan kontribusi nyata setiap anggota sebelum pengumpulan. Simpan screenshot dari aplikasi yang benar-benar dijalankan dan catat prompt aktual di PROMPT_LOG.md. Model ringkasan yang diimplementasikan adalah TextRank.
-
-## Isi proyek
-
-app.py mengelola interaksi dan state. Modul di core menangani input, ringkasan, embedding, pengelompokan, label dan visualisasi. tests berisi skenario pemeriksaan. SPEC.md memuat spesifikasi teknis dan ketentuan praktikum. Lihat VERIFIKASI.md untuk hasil pemeriksaan yang telah dilakukan.
+`app.py` mengelola antarmuka. Modul dalam `core/` menangani ekstraksi, ringkasan, embedding, K-Means, c-TF-IDF, dan PCA. [Spesifikasi](SPEC.md) · [Hasil uji AC1–AC4](VERIFIKASI.md) · [Prompt log Claude Code](PROMPT_LOG.md)

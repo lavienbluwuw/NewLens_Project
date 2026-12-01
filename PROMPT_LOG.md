@@ -1,6 +1,6 @@
 # Prompt log NewsLens · Perencanaan dan pelaksanaan P01–P24
 
-Sumber tabel adalah log proyek **NewsLens Claude Code Starter Kit**, transkrip sesi Claude Code tanggal 28 November 2026, dan checklist proyek tersebut. Kolom **Prompt** memuat pesan pengguna. Persetujuan singkat seperti “Setuju, lanjut P02” mengaktifkan blok tahap terkait dalam [rencana 24 prompt](PROMPTS.md). Identitas mahasiswa per entri masih perlu dikonfirmasi oleh kelompok.
+Sumber tabel adalah log proyek **NewsLens Claude Code Starter Kit**, transkrip sesi Claude Code tanggal 28 November 2026, dan checklist proyek tersebut. Kolom **Prompt** memuat pesan pengguna. Persetujuan singkat seperti “Setuju, lanjut P02” mengaktifkan blok tahap terkait dalam [rencana 24 prompt](PROMPTS.md). Pembagian peran kelompok tercantum di [README](README.md). Identitas pengirim untuk setiap entri belum dikonfirmasi oleh kelompok.
 
 ## Cakupan perencanaan
 
