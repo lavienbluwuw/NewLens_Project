@@ -4,6 +4,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
+import numpy as np
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -128,6 +129,8 @@ def show_results(result: dict, pending: bool) -> None:
     if not valid:
         st.info("Masukkan setidaknya satu artikel dengan isi yang dapat dibaca.")
         return
+    if result.get("cluster_warning"):
+         st.warning(result["cluster_warning"])
     if "cluster_error" in result:
         st.error(result["cluster_error"])
         return
@@ -162,8 +165,7 @@ def show_results(result: dict, pending: bool) -> None:
                 searchable = " ".join([article.title, article.text, article.source_name or "", *group.keywords])
                 if query in searchable.casefold():
                     selected.append(article)
-            if selected:
-                matches.append((group, selected))
+            matches.append((group, selected))  # selalu masuk, walau selected kosong
         total = sum(len(items) for _, items in matches)
         if query:
             st.caption(f"{total} dari {len(valid)} artikel cocok.")
@@ -181,18 +183,33 @@ def show_results(result: dict, pending: bool) -> None:
                     writer.writerow([("'" + x if isinstance(x, str) and x.lstrip().startswith(("=", "+", "-", "@")) else x) for x in row])
             st.download_button(f"Unduh hasil CSV ({total} artikel)", buffer.getvalue().encode("utf-8-sig"),
                                "newslens-hasil.csv", "text/csv", key="export_results", on_click="ignore")
-        for group_index, (group, items) in enumerate(matches):
-            title = f"{group.id + 1} · {group.label} ({len(items)} artikel)"
-            with st.expander(title, expanded=group_index == 0):
-                representative = result.get("representatives", {}).get(group.id)
-                if representative:
-                    st.caption(f"Artikel terdekat dengan pusat kelompok · {representative}")
-                for index, article in enumerate(items):
-                    if index:
-                        st.divider()
-                    show_article(article, result["source"] == SAMPLE, result.get("highlights", {}).get(article.id, []))
+            for group_index, (group, items) in enumerate(matches):
+                total_in_group = len(group.article_ids)
+                if query and not items:
+                    st.caption(f"{group.id + 1} · {group.label} — 0 dari {total_in_group} artikel cocok pencarian.")
+                    continue
+                label_count = (
+                    f"{len(items)} dari {total_in_group} artikel cocok"
+                    if query else f"{total_in_group} artikel"
+                )
+                title = f"{group.id + 1} · {group.label} ({label_count})"
+                with st.expander(title, expanded=group_index == 0):
+                    representative = result.get("representatives", {}).get(group.id)
+                    if representative and (not query or representative in [a.title for a in items]):
+                        st.caption(f"Artikel terdekat dengan pusat kelompok · {representative}")
+                    
+                    for index, article in enumerate(items):
+                        if index:
+                            st.divider()
+                        show_article(article, result["source"] == SAMPLE, result.get("highlights", {}).get(article.id, []))
     with tabs[1]:
         st.caption("Setiap titik mewakili satu artikel. Arahkan penunjuk ke titik untuk membaca judulnya.")
+     
+        if result.get("vectors_identical"):
+            st.info(
+                "Banyak artikel memiliki representasi teks yang nyaris identik (artikel pendek/duplikat), "
+                "sehingga titik pada peta ini saling berdekatan."
+            )
         st.plotly_chart(result["figure"], use_container_width=True, config={"displaylogo": False})
         if result["score"] is not None:
             st.caption(f"Skor silhouette · {result['score']:.3f}".replace(".", ","))
@@ -356,7 +373,15 @@ if process:
                 k = None
                 labels = embed.assign_themes(good, model)
             else:
+                #handle error  berita tanpa  menghilangkan jejak sukses run sebelumnya
                 k = manual_k if manual_k is not None else auto_k
+                unique_vectors = len({tuple(row) for row in vectors})
+                if k > unique_vectors:
+                    result["cluster_warning"] = (
+                        f"Jumlah kelompok diturunkan dari {k} ke {max(1, unique_vectors)} "
+                        "karena artikel valid terlalu sedikit atau ada yang identik."
+                    )
+                    k = max(1, unique_vectors)
                 fit = cluster.run_spherical_kmeans if mode == "Spherical K-means" else cluster.run_kmeans
                 labels = fit(vectors, k)
             for article, label in zip(good, labels, strict=True):
@@ -393,6 +418,7 @@ if process:
                 groups=groups, figure=viz.scatter_figure(vectors, good, groups),
                 method=method, score=score, counts=counts, comparison=comparison, highlights=highlights,
                 representatives=cluster.representative_articles(vectors, good, labels),
+                vectors_identical=bool(np.all(vectors == vectors[0])),
             )
         except ValueError as exc:
             result["cluster_error"] = str(exc)

@@ -10,3 +10,9 @@ HEADERS = {
                   "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
     "Accept-Language": "id-ID,id;q=0.9,en;q=0.8",
 }
+
+ALLOWED_NEWS_HOSTS = {
+    "kompas.com", "detik.com", "tempo.co", "antaranews.com",
+    "voaindonesia.com", "bbc.com", "cnnindonesia.com",
+}  # longgarkan/pindah ke env var sesuai kebutuhan
+
