@@ -287,8 +287,8 @@ with st.container(key="news_workspace"):
             st.session_state.input_mode = kind
 
         url_action, csv_action = st.columns(2)
-        url_action.button("Masukkan URL berita", on_click=open_input, args=("URL",), use_container_width=True)
-        csv_action.button("Unggah file CSV", on_click=open_input, args=("CSV",), use_container_width=True)
+        url_action.button("Masukkan URL berita", icon=":material/link:", on_click=open_input, args=("URL",), use_container_width=True)
+        csv_action.button("Unggah file CSV", icon=":material/upload_file:", on_click=open_input, args=("CSV",), use_container_width=True)
         # Keep user input widgets mounted so drafts and uploads survive a source switch.
         st.markdown("<style>[data-testid=stVerticalBlockBorderWrapper]:has(> div > .st-key-custom_inputs){display:none}</style>", unsafe_allow_html=True)
         try:
