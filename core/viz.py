@@ -12,11 +12,24 @@ COLORS = ("#007B73", "#B05A24", "#565D9B", "#AE4769", "#38764D", "#82602C", "#26
 SYMBOLS = ("circle", "diamond", "square", "triangle-up", "cross", "hexagon", "triangle-down", "star")
 
 
+# def pca_2d(x: np.ndarray) -> np.ndarray:
+#     coords = np.zeros((len(x), 2))
+#     if len(x) > 1 and not np.all(x == x[0]):
+#         dimensions = min(2, *x.shape)
+#         coords[:, :dimensions] = PCA(n_components=dimensions).fit_transform(x)
+#     return coords
+
 def pca_2d(x: np.ndarray) -> np.ndarray:
     coords = np.zeros((len(x), 2))
-    if len(x) > 1 and not np.all(x == x[0]):
+    degenerate = len(x) <= 1 or np.all(x == x[0])
+    if not degenerate:
         dimensions = min(2, *x.shape)
         coords[:, :dimensions] = PCA(n_components=dimensions).fit_transform(x)
+    elif len(x) > 1:
+        # Vektor identik/nyaris identik (artikel kembar atau sangat pendek) -
+        # beri jitter kecil agar titik tidak bertumpuk 100% dan tetap terlihat sebagai sebaran.
+        rng = np.random.RandomState(0)
+        coords += rng.normal(scale=1e-3, size=coords.shape)
     return coords
 
 

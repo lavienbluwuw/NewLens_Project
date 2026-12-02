@@ -509,3 +509,30 @@ PE02 · PE06 · PE08
 ```text
 Audit repositori terhadap SPEC.md, TASKS.md, dan ketentuan pengumpulan yang telah diverifikasi. Periksa README.md, identitas dan kontribusi anggota, setup dan cara menjalankan aplikasi, dataset beserta asalnya, dependensi, tes, screenshot aktual bila tersedia, dan ketiadaan rahasia. Hitung entri prompt aktual dan teknik yang benar-benar digunakan. Periksa apakah percobaan berhasil serta gagal terdokumentasi sesuai rubrik. Siapkan outline presentasi dari bukti aktual dan daftar kekurangan pengumpulan. Jangan mengarang bukti, mengisi data anggota, commit, atau push tanpa persetujuan.
 ```
+
+## Prompt 25 — Code review & audit celah edge-case
+
+PE01 · PE02 · PE04 · PE06 · PE08
+
+```text
+Bertindaklah sebagai Senior Python QA Engineer dan Security Reviewer. Saya berperan sebagai Reviewer & Tester untuk aplikasi Streamlit "NewsLens" (Peringkas dan Pengelompok Berita Bahasa Indonesia).
+
+Lakukan code review kritis terhadap arsitektur dan potongan kode repositori berikut di file pdf kode pyton ai (terutama `app.py`, `core/ingest.py`, `core/cluster.py`, dan `core/summarize.py`) berdasarkan spesifikasi tugas di file pdf spek vibe coding
+
+Fokus audit pada:
+- Bug di `app.py` saat jumlah artikel valid < `k` (misal 2 dari 3 URL gagal diambil saat mode Manual `k=3`): apakah ringkasan artikel valid ikut tertahan oleh `cluster_error`?
+- Kerentanan scraping di `core/ingest.py` (`fetch_url`): apakah absennya header `User-Agent` berisiko memicu HTTP 403 dari portal berita Indonesia?
+- Edge-case input: artikel kembar/duplikat yang membuat vektor unik < `k`, serta artikel sangat pendek (1–2 kalimat).
+
+Format Output:
+- Tabel Temuan Bug (Kolom: File & Fungsi, Tingkat Keparahan, Deskripsi Bug, Dampak saat Demo).
+- Jangan tulis ulang seluruh file; berikan hanya potongan kode perbaikan minimal (diff) untuk bagian yang kritis.
+```
+
+## Prompt 26 — Audit khusus Fitur 5 (tampilan kelompok) & Fitur 6 (visualisasi PCA 2D)
+
+PE02 · PE06 · PE07 · PE08
+
+```text
+beri audit khusus utk fitur 5 dan 6
+```
