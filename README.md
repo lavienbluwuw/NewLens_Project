@@ -1,4 +1,4 @@
-# NewsLens · AI5101 Topik 4
+<img width="569" height="119" alt="image" src="https://github.com/user-attachments/assets/10348f90-7c04-4723-af99-2ff5c621c385" /># NewsLens · AI5101 Topik 4
 
 NewsLens membantu pembaca membandingkan berita Indonesia. Masukkan URL, tempel teks, atau unggah CSV untuk melihat ringkasan TextRank, kelompok topik, dan peta kedekatan artikel. [Buka aplikasi Streamlit](https://lavienbluwuw-newlens-project-app-nq2f70.streamlit.app/)
 
@@ -9,8 +9,8 @@ NewsLens membantu pembaca membandingkan berita Indonesia. Masukkan URL, tempel t
 | Nama | NIM | Peran | Kontribusi utama |
 |---|---|---|---|
 | Khansa Adilla Reva | 28426012 | Product Owner · Prompt Engineer | Menyusun [SPEC.md](SPEC.md) pada 26 November 2026 sebelum coding dimulai; Fitur 1–2 (input URL/teks/CSV, ringkasan TextRank): pemecah kalimat untuk singkatan Indonesia, CSV pemisah `;`/tab, CSV kosong dan duplikat, pesan error URL; perbaikan label kelompok sesuai SPEC F4 (prompt log entri 31–33, 37) |
-| Varraz Hazzandra Abrar | 28426011 | Prompt Engineer | Fitur 5–6 (tampilan per kelompok, visualisasi PCA 2D); pengelolaan [PROMPTS.md](PROMPTS.md) dan [PROMPT_LOG.md](PROMPT_LOG.md); audit dan perbaikan edge-case (entri 34–36) |
-| Yahya Aliman Aidil Basith | 28426008 | Reviewer dan Tester · Prompt Engineer · Integrator | Implementasi awal aplikasi bersama Claude Code (P01–P20, prompt log entri 1–30); pengelolaan repositori dan deployment Streamlit; Fitur 3–4 (representasi teks, K-Means/Spherical K-Means, pelabelan topik); skenario uji dan pencatatan bug |
+| Varraz Hazzandra Abrar | 28426011 | Reviewer & Tester  | Fitur 5–6 (tampilan per kelompok, visualisasi PCA 2D); pengelolaan [PROMPTS.md](PROMPTS.md) dan [PROMPT_LOG.md](PROMPT_LOG.md); audit dan perbaikan edge-case (entri 34–36) |
+| Yahya Aliman Aidil Basith | 28426008 | Prompt Engineer · Integrator | Implementasi awal aplikasi bersama Claude Code (P01–P20, prompt log entri 1–30); pengelolaan repositori dan deployment Streamlit; Fitur 3–4 (representasi teks, K-Means/Spherical K-Means, pelabelan topik); skenario uji dan pencatatan bug |
 
 ## Alat LLM yang digunakan
 
