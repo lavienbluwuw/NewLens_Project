@@ -23,3 +23,35 @@ def test_spherical_uses_direction_and_preserves_requested_groups():
     assert labels[2] == labels[3]
     assert labels[0] != labels[2]
     np.testing.assert_array_equal(labels, run_spherical_kmeans(vectors, 2))
+
+
+
+def _six_articles():
+    from core.ingest import parse_pasted
+    return parse_pasted(
+        "Gempa guncang Cianjur\nGempa mengguncang Cianjur. Warga keluar rumah. BNPB mendirikan tenda pengungsian.\n---\n"
+        "Gempa susulan\nGempa susulan terjadi di Cianjur. Warga bertahan di tenda pengungsian.\n---\n"
+        "KPK tahan pejabat\nKPK menahan pejabat dalam kasus korupsi proyek jalan.\n---\n"
+        "Sidang korupsi\nSidang kasus korupsi proyek jalan dimulai di pengadilan tipikor.\n---\n"
+        "Kereta cepat tambah jadwal\nKereta cepat menambah jadwal. Penumpang meningkat selama libur sekolah.\n---\n"
+        "Tol baru dibuka\nJalan tol baru dibuka. Pengguna tol mendapat potongan tarif."
+    )
+
+
+def test_labels_use_keywords_when_no_top_keyword_is_a_theme_word():
+    import numpy as np
+    labels = [g.label for g in label_clusters(_six_articles(), np.array([0, 0, 1, 1, 2, 2]))]
+    assert labels[0].startswith("gempa") and "korupsi" in labels[1] and "tol" in labels[2]
+    assert "Umum" not in labels and "Pendidikan" not in labels
+    assert len(set(labels)) == 3
+
+
+def test_theme_kept_when_top_keyword_is_theme_word_and_shared_theme_is_distinguished():
+    import numpy as np
+    from core.models import Article
+    articles = [
+        Article(1, "text", "Timnas menang", "Timnas menang dua gol. Timnas tampil disiplin di pertandingan."),
+        Article(2, "text", "Atlet silat", "Atlet silat meraih medali. Pencak silat berjaya di kejuaraan."),
+    ]
+    labels = [g.label for g in label_clusters(articles, np.array([0, 1]))]
+    assert all(label.startswith("Olahraga · ") for label in labels) and labels[0] != labels[1]
