@@ -82,6 +82,11 @@ def choose_k(x: np.ndarray) -> tuple[int, dict[int, float]]:
     return (max(scores, key=scores.get) if scores else min(3, unique)), scores
 
 def label_clusters(articles: list[Article], labels: np.ndarray) -> list[Cluster]:
+    """Beri label tiap kelompok dari kata kunci c-TF-IDF teratas (SPEC F4).
+
+    Nama tema dipakai hanya bila salah satu dari tiga kata kunci teratas termasuk kata tema,
+    sehingga satu kata yang kebetulan muncul di teks tidak memicu tema yang keliru.
+    """
     ids = sorted(set(map(int, labels)))
     groups = [[a for a, j in zip(articles, labels, strict=True) if j == i] for i in ids]
     corpus = [" ".join(a.title+" "+a.text for a in group) for group in groups]
@@ -89,20 +94,35 @@ def label_clusters(articles: list[Article], labels: np.ndarray) -> list[Cluster]
     try:
         counts = vocab.fit_transform(corpus).toarray()
     except ValueError:
-        return [Cluster(i, "Umum", [], [a.id for a in g]) for i,g in zip(ids,groups)]
+        return [Cluster(i, f"Kelompok {i+1}", [], [a.id for a in g]) for i,g in zip(ids,groups)]
     totals = counts.sum(axis=1, keepdims=True)
     weights = counts / np.maximum(totals, 1) * np.log1p(totals.mean() / counts.sum(axis=0))
     terms = vocab.get_feature_names_out()
-    theme_columns = {
-        theme: [index for index, term in enumerate(terms) if term in indicators]
-        for theme, indicators in THEME_TERMS.items()
-    }
-    clusters = []
-    for i, group, row in zip(ids, groups, weights):
+    found = []
+    for row in weights:
         keywords = [str(terms[j]) for j in np.argsort(-row, kind="stable") if row[j]>0][:5]
-        theme_scores = {theme: row[columns].sum() for theme, columns in theme_columns.items() if columns}
-        theme = max(theme_scores, key=theme_scores.get, default="Umum")
-        if not theme_scores.get(theme, 0):
-            theme = "Umum"
-        clusters.append(Cluster(i, theme, keywords, [a.id for a in group]))
-    return clusters
+        found.append((keywords, _theme_from_keywords(keywords[:3])))
+    theme_counts: dict[str | None, int] = {}
+    for _, theme in found:
+        theme_counts[theme] = theme_counts.get(theme, 0) + 1
+    return [
+        Cluster(i, _cluster_label(i, theme, keywords, theme_counts[theme] > 1), keywords, [a.id for a in group])
+        for i, group, (keywords, theme) in zip(ids, groups, found)
+    ]
+
+def _theme_from_keywords(top: list[str]) -> str | None:
+    """Kembalikan tema dari kata kunci teratas pertama yang termasuk daftar kata tema."""
+    for word in top:
+        for theme, indicators in THEME_TERMS.items():
+            if word in indicators:
+                return theme
+    return None
+
+def _cluster_label(cluster_id: int, theme: str | None, keywords: list[str], shared: bool) -> str:
+    """Tema bila cocok (ditambah kata kunci pembeda jika tema dipakai >1 kelompok); selain itu 3 kata kunci."""
+    if theme is None:
+        return " · ".join(keywords[:3]) or f"Kelompok {cluster_id + 1}"
+    distinct = [word for word in keywords if word != theme.lower()]
+    if shared and distinct:
+        return f"{theme} · {distinct[0]}"
+    return theme
